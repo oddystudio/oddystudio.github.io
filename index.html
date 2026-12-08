@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oddy Studio · 제작 가이드</title>
+<meta name="description" content="Oddy Studio 제작 가이드 · Build guides for small electronics projects.">
+<meta name="theme-color" content="#F7EFDC">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darumadrop+One&family=Nunito:wght@700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#F7EFDC}
+body{color:#1E1F24;font-family:'Noto Sans KR',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html[lang=ko] body{word-break:keep-all}
+html[lang=ko] .en,html[lang=en] .ko{display:none!important}
+a{color:inherit;text-decoration:none}
+.page{position:relative;min-height:100vh;overflow:hidden}
+.pins{position:absolute;inset:0;pointer-events:none;opacity:.32;background:url(img/pattern.png) repeat;background-size:500px;
+  -webkit-mask-image:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.55) 55%,#000);mask-image:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.55) 55%,#000)}
+.wrap{position:relative;max-width:720px;margin:0 auto;padding:28px 24px 64px;display:flex;flex-direction:column;align-items:center}
+.top{align-self:stretch;display:flex;justify-content:flex-end}
+.pill{height:40px;padding:0 16px;border-radius:999px;border:none;background:#fff;color:#1E1F24;font:800 13px Nunito,sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.avatar{width:104px;height:104px;border-radius:999px;margin-top:24px;box-shadow:0 0 0 6px #fff}
+h1{margin:18px 0 0}
+h1{font-family:'Darumadrop One',sans-serif;font-weight:400;font-size:46px;line-height:1.1;padding:0 6px;
+  background:linear-gradient(transparent 58%,#F7C948 58%,#F7C948 90%,transparent 90%)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.search{position:relative;z-index:2;width:100%;max-width:520px;margin-top:22px;display:flex;gap:10px}
+.field{position:relative;flex:1}
+.field svg{position:absolute;left:20px;top:18px}
+.field input{width:100%;height:56px;padding:0 20px 0 52px;border-radius:999px;border:2px solid transparent;background:#fff;color:#1E1F24;
+  font:500 16px 'Noto Sans KR',sans-serif;outline:none;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(60,50,30,.06)}
+.field input:focus{border-color:#FF9A1F}
+.fbtn{flex:none;display:flex;align-items:center;gap:6px;height:56px;padding:0 18px;border-radius:999px;border:none;cursor:pointer;
+  font:700 15px 'Noto Sans KR',sans-serif;background:#fff;color:#1E1F24;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(60,50,30,.06)}
+.fbtn.on{background:#1E1F24;color:#fff}
+.menu{position:absolute;right:0;top:64px;width:200px;padding:8px;background:#fff;border-radius:22px;
+  box-shadow:0 2px 4px rgba(0,0,0,.06),0 16px 40px rgba(60,50,30,.16);display:flex;flex-direction:column;gap:2px}
+.menu[hidden]{display:none}
+.menu .cap{padding:8px 12px 6px;font-size:12px;font-weight:700;color:#6E717B}
+.menu button{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 12px;border:none;border-radius:14px;
+  background:transparent;color:#1E1F24;font:500 15px 'Noto Sans KR',sans-serif;cursor:pointer;text-align:left}
+.menu button:hover{background:#FBF4E2}
+.menu button[aria-checked=true]{background:#F7EFDC;font-weight:700}
+.menu button[aria-checked=false] .ck{visibility:hidden}
+.grid{align-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:40px}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.pins{background-size:340px}}
+.pins{display:none}
+.card{display:flex;flex-direction:column;background:#fff;border-radius:28px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(60,50,30,.06);transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card[hidden]{display:none}
+.ph{position:relative;width:100%;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#E9E2D2}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.body{flex:1;padding:16px 10px 10px;display:flex;flex-direction:column;gap:6px}
+.ttl{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:2px}
+.ttl h2{margin:0;font-size:20px;font-weight:800}
+.lv{padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.lv.easy{background:#E3F4DF;color:#2F6B25}.lv.normal{background:#FFF1C9;color:#8A6500}.lv.hard{background:#FBE3D6;color:#9A3D12}
+.body p{margin:0;font-size:14.5px;line-height:1.6;color:#5B5E68}
+.go{margin-top:auto;padding-top:10px}
+.go span{display:flex;align-items:center;justify-content:center;height:48px;border-radius:999px;background:#1E1F24;color:#fff;font-weight:700;font-size:15px}
+.empty{grid-column:1/-1;margin:24px 0;text-align:center;font-size:15px;color:#5B5E68}
+.links{align-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:28px}
+.links a{display:flex;align-items:center;justify-content:center;height:60px;border-radius:999px;background:#fff;font:800 16px Nunito,sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.links a:hover{background:#FFF8EA}
+footer{margin-top:48px;font:700 12px Nunito,sans-serif;color:#6E717B}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="pins" aria-hidden="true"></div>
+  <main class="wrap">
+    <div class="top"><button class="pill" id="langBtn" type="button">EN</button></div>
+    <img class="avatar" src="img/avatar.png" alt="Oddy Studio">
+    <h1>Oddy Studio</h1>
+
+    <div class="search">
+      <div class="field">
+        <label for="q" class="sr"><span class="ko">프로젝트 검색</span><span class="en">Search projects</span></label>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6E717B" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="q" type="search" autocomplete="off">
+      </div>
+      <button class="fbtn" id="fbtn" type="button" aria-expanded="false" aria-haspopup="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+        <span id="flabel"></span>
+      </button>
+      <div class="menu" id="menu" role="menu" hidden>
+        <span class="cap"><span class="ko">난이도</span><span class="en">Difficulty</span></span>
+      </div>
+    </div>
+
+    <div class="grid" id="grid">
+      <a class="card" href="riddle-safe-box/" data-lv="hard" data-k="수수께끼 비밀 금고 riddle safe box 금고 퀴즈 quiz oled 서보 servo esp32 스마트폰 smartphone">
+        <div class="ph"><img src="img/riddle.jpg" alt="Riddle Safe Box"></div>
+        <div class="body">
+          <div class="ttl"><h2><span class="ko">수수께끼 비밀 금고</span><span class="en">Riddle Safe Box</span></h2><span class="lv hard"><span class="ko">조금 어려움</span><span class="en">A bit tricky</span></span></div>
+          <p><span class="ko">스마트폰으로 문제를 풀어 정답을 맞혀야 열리는 비밀 금고입니다.</span><span class="en">A secret safe that opens only when you solve its riddles on a smartphone.</span></p>
+          <div class="go"><span><span class="ko">제작 가이드 보기</span><span class="en">Open guide</span></span></div>
+        </div>
+      </a>
+      <a class="card" href="SantaTracker/" data-lv="easy" data-k="산타 위치추적기 위치 추적기 santa tracker keyring 키링 크리스마스 christmas esp32 lcd 디스플레이 display 터치 touch">
+        <div class="ph"><img src="img/santa.jpg" alt="Santa Tracker"></div>
+        <div class="body">
+          <div class="ttl"><h2><span class="ko">산타 위치추적기</span><span class="en">Santa Tracker</span></h2><span class="lv easy"><span class="ko">쉬움</span><span class="en">Easy</span></span></div>
+          <p><span class="ko">크리스마스이브에 산타가 지금 어느 도시 위를 날고 있는지 보여주는 키링입니다.</span><span class="en">A keyring that shows which city Santa is flying over on Christmas Eve.</span></p>
+          <div class="go"><span><span class="ko">제작 가이드 보기</span><span class="en">Open guide</span></span></div>
+        </div>
+      </a>
+      <a class="card" href="PotGotchi/" data-lv="normal" data-k="potgotchi 팟고치 화분 다마고치 plant tamagotchi 식물 키우기 게임 game 버튼 button esp32 tft lcd 디스플레이 display">
+        <div class="ph"><img src="img/potgotchi.jpg" alt="PotGotchi"></div>
+        <div class="body">
+          <div class="ttl"><h2><span class="ko">화분 다마고치</span><span class="en">PotGotchi</span></h2><span class="lv normal"><span class="ko">보통</span><span class="en">Medium</span></span></div>
+          <p><span class="ko">물과 햇빛을 챙겨 주면 씨앗에서 꽃까지 5단계로 자라는 작은 화분 게임기입니다.</span><span class="en">A tiny plant pet that grows from a seed to a flower in 5 stages if you give it water and sunlight.</span></p>
+          <div class="go"><span><span class="ko">제작 가이드 보기</span><span class="en">Open guide</span></span></div>
+        </div>
+      </a>
+      <p class="empty" id="empty" hidden><span class="ko">검색 결과가 없습니다. 다른 단어로 찾아보세요.</span><span class="en">No matches. Try another word.</span></p>
+    </div>
+
+    <nav class="links" aria-label="links">
+      <a href="https://github.com/oddystudio" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://makerworld.com/en/models/3655350-santa-tracker-esp32-c3-keychain" target="_blank" rel="noopener">MakerWorld</a>
+    </nav>
+    <footer>© ODDY STUDIO</footer>
+  </main>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const LV=[['all','전체','All'],['easy','쉬움','Easy'],['normal','보통','Normal'],['hard','조금 어려움','A bit tricky'],['expert','어려움','Hard']];
+let lang='ko',q='',lv='all';
+try{lang=localStorage.getItem('ods-lang')||((navigator.language||'ko').slice(0,2)==='ko'?'ko':'en')}catch(e){}
+const menu=$('menu'),fbtn=$('fbtn');
+LV.forEach(([k])=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitemradio');b.dataset.k=k;
+  b.innerHTML='<span class="t"></span><span class="ck" aria-hidden="true">✓</span>';
+  b.addEventListener('click',()=>{lv=k;menu.hidden=true;fbtn.setAttribute('aria-expanded','false');render()});menu.appendChild(b)});
+function render(){
+  const i=lang==='ko'?1:2;
+  document.documentElement.lang=lang;$('langBtn').textContent=lang==='ko'?'EN':'한국어';
+  $('q').placeholder=lang==='ko'?'제작하고 싶은 작업을 검색하세요':'Search what you want to make';
+  menu.querySelectorAll('button').forEach(b=>{const r=LV.find(x=>x[0]===b.dataset.k);b.querySelector('.t').textContent=r[i];b.setAttribute('aria-checked',b.dataset.k===lv)});
+  const cur=LV.find(x=>x[0]===lv);$('flabel').textContent=lv==='all'?(lang==='ko'?'필터':'Filter'):cur[i];
+  fbtn.classList.toggle('on',lv!=='all'||!menu.hidden);
+  const s=q.trim().toLowerCase();let n=0;
+  document.querySelectorAll('.card').forEach(c=>{const ok=(!s||c.dataset.k.toLowerCase().includes(s))&&(lv==='all'||c.dataset.lv===lv);c.hidden=!ok;if(ok)n++});
+  $('empty').hidden=n>0;
+}
+$('q').addEventListener('input',e=>{q=e.target.value;render()});
+fbtn.addEventListener('click',e=>{e.stopPropagation();menu.hidden=!menu.hidden;fbtn.setAttribute('aria-expanded',String(!menu.hidden));render()});
+document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)){menu.hidden=true;fbtn.setAttribute('aria-expanded','false');render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){menu.hidden=true;fbtn.setAttribute('aria-expanded','false');fbtn.focus();render()}});
+$('langBtn').addEventListener('click',()=>{lang=lang==='ko'?'en':'ko';try{localStorage.setItem('ods-lang',lang)}catch(e){}render()});
+render();
+}
+</script>
+</body>
+</html>

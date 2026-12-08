@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>화분 다마고치 · PotGotchi</title>
+<meta name="description" content="화분 다마고치: 물과 햇빛을 챙겨 키우는 ESP32-C3 화분 게임기 · A plant-growing Tamagotchi on the ESP32-C3.">
+<meta name="theme-color" content="#FBF3E6">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap">
+<style>
+/* PotGotchi — a sunny windowsill: cream like the screen, pink like the case, leaf green, terracotta pot */
+:root{color-scheme:light;--btn:#D8B48E;--btnd:#C9A078;--btnink:#3E2B1D;--bg:#FBF3E6;--panel:#FFFFFF;--ink:#3A3029;--soft:#6A5D52;--gray:#988A7D;--line:#E8D9C3;--pink:#E0628A;--pinkd:#C24C73;--leaf:#4E9A5B;--leafd:#3B7C46;--pot:#D27C46;--sun:#F2B53A}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+html[lang=ko] body{word-break:keep-all}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,'Apple SD Gothic Neo','Malgun Gothic','Segoe UI',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(rgba(78,154,91,.13) 1.4px,transparent 1.8px);background-size:28px 28px}
+.px{font-family:'Silkscreen',monospace;letter-spacing:1px}
+a{color:var(--pinkd)}a:hover{color:var(--leafd)}
+html[lang=ko] .en{display:none!important}html[lang=en] .ko{display:none!important}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+header{position:relative;z-index:5;background:rgba(251,243,230,.96)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:
+  linear-gradient(var(--leaf),var(--leaf)) 0 6px/100% 4px no-repeat,
+  repeating-linear-gradient(90deg,transparent 0 6px,var(--leaf) 6px 8px,transparent 8px 14px,var(--leafd) 14px 16px,transparent 16px 22px) 0 0/100% 6px no-repeat}
+@media(min-width:900px){header{position:sticky;top:0}}
+.bar{display:flex;align-items:center;gap:18px;min-height:60px;flex-wrap:wrap;padding-block:8px}
+.home{font-size:12px;color:var(--gray);text-decoration:none}.home:hover{color:var(--pinkd)}
+.logo{font-size:15px;color:var(--leafd);text-decoration:none;display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo svg{width:22px;height:22px}
+nav{display:flex;gap:16px;flex-wrap:wrap;font-size:12px}
+nav a{color:var(--soft);text-decoration:none}nav a:hover{color:var(--pinkd)}
+.pxbtn{font-family:'Silkscreen','Apple SD Gothic Neo',sans-serif;font-size:12px;background:var(--panel);color:var(--soft);border:none;padding:6px 12px;min-height:34px;margin:3px;cursor:pointer;box-shadow:0 -2px 0 0 var(--gray),0 2px 0 0 var(--gray),-2px 0 0 0 var(--gray),2px 0 0 0 var(--gray)}
+.pxbtn:focus-visible{outline:2px solid var(--pink);outline-offset:4px}
+.pxbtn:disabled{opacity:.35;cursor:default}
+.hero{padding:clamp(44px,7vw,84px) 0 32px}
+.herogrid{display:block}
+@media(max-width:760px){.herogrid{grid-template-columns:minmax(0,1fr)}.heroimg{max-width:280px}}
+.heroimg{width:100%;display:block;border-radius:24px;box-shadow:0 0 0 6px #fff,0 16px 40px rgba(120,80,40,.18)}
+.tag{font-size:12px;color:var(--leafd)}
+.hero h1{margin:4px 0 0;font-size:clamp(30px,5.4vw,50px);line-height:1.12;font-weight:800;letter-spacing:-.5px;text-wrap:balance}
+.hero h1 small{display:block;font-family:'Silkscreen',monospace;font-size:.42em;font-weight:700;color:var(--pink);letter-spacing:2px;margin-top:8px}
+.hero p.lead{margin:16px 0 0;font-size:17px;color:var(--soft);max-width:34em}
+.screens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 26px;margin-top:44px;padding:0 8px}
+@media(max-width:760px){.screens{grid-template-columns:repeat(2,minmax(0,1fr))}}
+figure{margin:0}
+.lcd{width:100%;display:block;border-radius:12px;image-rendering:pixelated;box-shadow:0 0 0 6px #F3B9C9,0 0 0 8px #E6A0B4}
+.cap2{font-size:11px;color:var(--gray);margin-top:14px}
+section.stage{padding:clamp(40px,6vw,72px) 0 8px;border-top:3px dotted var(--line)}
+h2{margin:6px 0 14px;font-size:clamp(24px,3.4vw,32px);line-height:1.2;text-wrap:balance}
+h3{margin:30px 0 8px;font-size:18px}
+p{margin:10px 0;max-width:44em}
+.muted{color:var(--soft)}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 22px;margin:4px;border:none;text-decoration:none;font-family:'Silkscreen','Apple SD Gothic Neo',sans-serif;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:1px}
+.go{background:var(--btn);color:var(--btnink);box-shadow:0 -4px 0 0 var(--btn),0 4px 0 0 var(--btn),-4px 0 0 0 var(--btn),4px 0 0 0 var(--btn)}
+.go:hover{color:var(--btnink);background:var(--btnd);box-shadow:0 -4px 0 0 var(--btnd),0 4px 0 0 var(--btnd),-4px 0 0 0 var(--btnd),4px 0 0 0 var(--btnd)}
+.ghost{background:var(--panel);color:var(--btnink);box-shadow:0 -3px 0 0 var(--btn),0 3px 0 0 var(--btn),-3px 0 0 0 var(--btn),3px 0 0 0 var(--btn)}
+.ghost:hover{background:#FBF1E6;color:var(--btnink)}
+.panel{background:var(--panel);border-radius:18px;box-shadow:0 0 0 2px var(--line)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 10px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--gray);font-weight:600;border-bottom:3px dotted var(--leaf)}
+td.num,th.num{text-align:right;white-space:nowrap}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;background:#F4E7D3;padding:1px 6px;border-radius:4px;color:#7A3E1D}
+.scroll{overflow-x:auto}
+ol,ul{padding-left:22px;max-width:46em}li{margin:6px 0}
+.note{background:#F1F7EC;padding:14px 16px;margin:16px 0;border-radius:12px;box-shadow:0 0 0 2px #CFE5C9;font-size:15px;max-width:46em}
+.note .px{font-size:11px;color:var(--leafd);display:block;margin-bottom:2px}
+.note.warn{background:#FDEEF2;box-shadow:0 0 0 2px #F5C6D4}.note.warn .px{color:var(--pinkd)}
+.parts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+@media(max-width:600px){.parts3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.parts3 figure{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--line);padding:10px 10px 12px}
+.parts3 img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.parts3 figcaption{font-size:13.5px;color:var(--soft);text-align:center;line-height:1.45}
+.parts3 figcaption b{display:block;color:var(--ink)}
+.fig{margin:22px 0 0}.fig img{width:100%;display:block;border-radius:16px;background:#fff;box-shadow:0 0 0 2px var(--line)}
+.fig figcaption{font-size:13px;color:var(--gray);margin-top:10px}
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px;max-width:720px}
+.plates img{width:100%;display:block;border-radius:16px;background:#fff;box-shadow:0 0 0 2px var(--line)}
+.plates figcaption{font-size:13px;color:var(--soft);margin-top:8px}
+.specs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.chip{font-size:13px;background:#fff;border-radius:999px;padding:4px 12px;box-shadow:0 0 0 2px var(--line);color:var(--soft)}
+.wiring{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:10px}
+@media(max-width:760px){.wiring{grid-template-columns:minmax(0,1fr)}}
+.wiring img{width:100%;display:block;border-radius:16px;background:#fff;box-shadow:0 0 0 2px var(--line)}
+.dot{display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:-1px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.inst{padding:22px;margin-top:16px}
+.inst ol{margin:10px 0 18px}
+esp-web-install-button{display:inline-block}
+esp-web-install-button:not(:defined) [slot=unsupported],esp-web-install-button:not(:defined) [slot=not-allowed]{display:none}
+.unsup{display:flex;flex-direction:column;align-items:flex-start;gap:10px}.big.off{opacity:.4;cursor:not-allowed}
+.hint{font-size:13px;color:var(--gray)}
+pre{background:#2E2A26;color:#F6EBDD;padding:14px 16px;border-radius:12px;overflow-x:auto;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;max-width:46em}
+pre b{color:#FFB3C8;font-weight:700}
+details{background:var(--panel);border-radius:14px;box-shadow:0 0 0 2px var(--line);margin:12px 0;padding:0 16px}
+summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'▶';font-size:10px;color:var(--pink);transition:transform .15s steps(2)}
+details[open] summary::before{transform:rotate(90deg)}
+details>div{padding:0 0 16px;color:var(--soft);font-size:15px}
+details>div h4{color:var(--ink);font-size:15px;margin:18px 0 4px}
+.ghrow{margin-top:28px}
+.slider{margin-top:16px;overflow:hidden}
+.slide img{width:100%;aspect-ratio:16/11;object-fit:contain;display:block;background:#fff;padding:12px}
+.slide .cap{padding:16px 22px 4px;border-top:2px solid var(--line)}.slide .cap b{display:block;font-size:18px;margin-top:2px}.slide .cap p{margin:6px 0 0;color:var(--soft);font-size:15px;min-height:4.8em}
+.slide .cap p.warn{color:var(--pinkd);font-size:14px;min-height:0}
+.sn{font-size:12px;color:var(--pink)}
+.ctrl{display:flex;align-items:center;justify-content:space-between;padding:8px 14px 14px}.ctrl span{font-size:13px;color:var(--gray)}
+.ctrl .pxbtn{color:var(--btnink);background:var(--btn);box-shadow:0 -2px 0 0 var(--btn),0 2px 0 0 var(--btn),-2px 0 0 0 var(--btn),2px 0 0 0 var(--btn);min-width:48px;min-height:40px;font-size:14px}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px;max-width:720px}
+@media(max-width:600px){.keys{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.key{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--line);padding:14px;text-align:center}
+.key i{display:block;width:34px;height:34px;margin:0 auto 8px;border-radius:50%;background:#EEE8E0;box-shadow:inset 0 -3px 0 #CFC6BB,0 0 0 2px #D8CFC4}
+.key .px{font-size:11px;color:var(--gray)}.key b{display:block;font-size:15px;margin-top:2px}.key span.d{display:block;font-size:13px;color:var(--soft);line-height:1.45;margin-top:2px}
+.grow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px;align-items:end}
+.grow figure{text-align:center}
+.grow img{width:100%;max-width:150px;display:block;margin:0 auto;image-rendering:pixelated}
+.grow figcaption{font-size:12.5px;color:var(--soft);line-height:1.4;margin-top:6px}.grow figcaption b{display:block;font-size:11px;color:var(--leafd)}
+.moods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:20px;padding:0 8px}
+@media(max-width:600px){.moods{grid-template-columns:minmax(0,1fr)}}
+.moods figcaption{font-size:13.5px;color:var(--soft);margin-top:12px;line-height:1.55}.moods figcaption b{display:block;color:var(--ink);font-size:14px}
+.rules li b{color:var(--ink)}
+footer{margin-top:64px;border-top:3px dotted var(--line);padding:28px 0 48px;font-size:13px;color:var(--gray)}
+footer p{max-width:none}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td:empty{display:none}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--gray);font-size:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}summary::before{transition:none}}
+.buy{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;margin:3px;font-family:'Silkscreen','Apple SD Gothic Neo',sans-serif;font-size:12px;font-weight:700;color:var(--btnink);background:var(--btn);text-decoration:none;white-space:nowrap;box-shadow:0 -2px 0 0 var(--btn),0 2px 0 0 var(--btn),-2px 0 0 0 var(--btn),2px 0 0 0 var(--btn)}
+.buy:hover{color:var(--btnink);background:var(--btnd);box-shadow:0 -2px 0 0 var(--btnd),0 2px 0 0 var(--btnd),-2px 0 0 0 var(--btnd),2px 0 0 0 var(--btnd)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="home px" href="../" title="ODDY STUDIO">◀ ODDY</a>
+    <a class="logo px" href="#top">
+      <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="#4E9A5B"><rect x="5" y="2" width="2" height="4"/><rect x="2" y="1" width="3" height="2"/><rect x="7" y="0" width="3" height="2"/><rect x="3" y="3" width="2" height="1"/><rect x="7" y="2" width="2" height="1"/></g><rect x="1" y="6" width="10" height="2" fill="#B9622F"/><rect x="2" y="8" width="8" height="4" fill="#D27C46"/></svg>
+      POTGOTCHI
+    </a>
+    <nav class="px" aria-label="sections">
+      <a href="#parts"><span class="ko">부품</span><span class="en">Parts</span></a>
+      <a href="#print"><span class="ko">출력</span><span class="en">Print</span></a>
+      <a href="#wiring"><span class="ko">배선</span><span class="en">Wiring</span></a>
+      <a href="#install"><span class="ko">설치</span><span class="en">Install</span></a>
+      <a href="#assembly"><span class="ko">조립</span><span class="en">Assembly</span></a>
+      <a href="#play"><span class="ko">키우기</span><span class="en">Play</span></a>
+      <a href="#help"><span class="ko">문제 해결</span><span class="en">Help</span></a>
+    </nav>
+    <button class="pxbtn" id="langBtn" type="button">EN</button>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+<section class="hero">
+  <div class="herogrid">
+    <div>
+      <div class="tag px">ESP32-C3 · 1.69" TFT · 4 BUTTONS · 3D PRINT</div>
+      <h1><span class="ko">화분 다마고치</span><span class="en">Plant Tamagotchi</span><small>POTGOTCHI</small></h1>
+      <p class="lead"><span class="ko">물과 햇빛을 챙겨 주며 키우는 작은 화분 게임기입니다. 잘 돌보면 씨앗에서 새싹, 줄기, 봉오리를 거쳐 꽃까지 5단계로 자랍니다. 오래 방치하면 시들어 버립니다.</span><span class="en">A tiny desk pet you raise with water and sunlight. Look after it and it grows in 5 stages: seed, sprout, stem, bud and flower. Neglect it for too long and it wilts.</span></p>
+    </div>
+  </div>
+  <div class="screens">
+    <figure><img class="lcd" src="img/shots_main.png" alt="Main screen"><figcaption class="cap2 px">1 · GROW</figcaption></figure>
+    <figure><img class="lcd" src="img/shots_menu.png" alt="Menu"><figcaption class="cap2 px">2 · MENU</figcaption></figure>
+    <figure><img class="lcd" src="img/shots_game.png" alt="Sunlight mini-game"><figcaption class="cap2 px">3 · SUNLIGHT GAME</figcaption></figure>
+    <figure><img class="lcd" src="img/shots_love.png" alt="Flower with hearts"><figcaption class="cap2 px">4 · BLOOM</figcaption></figure>
+  </div>
+</section>
+
+<section class="stage" id="parts">
+  <div class="tag px">STAGE 1</div>
+  <h2><span class="ko">부품 준비</span><span class="en">Parts</span></h2>
+  <div class="parts3">
+    <figure><img src="img/p_board.jpg" alt="ESP32-C3 board" loading="lazy"><figcaption><b><span class="ko">① ESP32-C3 개발보드</span><span class="en">① ESP32-C3 board</span></b>Type-C</figcaption></figure>
+    <figure><img src="img/p_lcd.jpg" alt="1.69 inch TFT LCD" loading="lazy"><figcaption><b><span class="ko">② 1.69인치 TFT LCD</span><span class="en">② 1.69" TFT LCD</span></b>ST7789V3 · 240×280</figcaption></figure>
+    <figure><img src="img/p_btn.jpg" alt="1x4 button module" loading="lazy"><figcaption><b><span class="ko">③ 1x4 버튼 모듈</span><span class="en">③ 1x4 button module</span></b><span class="ko">전선 직접 납땜</span><span class="en">wires soldered on</span></figcaption></figure>
+  </div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th><span class="ko">부품</span><span class="en">Part</span></th><th class="num"><span class="ko">수량</span><span class="en">Qty</span></th><th><span class="ko">비고</span><span class="en">Notes</span></th><th><span class="ko">구매</span><span class="en">Buy</span></th></tr></thead>
+    <tbody>
+      <tr><td><span class="ko">① ESP32-C3 개발보드</span><span class="en">① ESP32-C3 dev board</span></td><td class="num">1</td><td><span class="ko">Type-C. 업로드와 전원 공급에 씁니다. 핀헤더가 납땜된 제품을 썼습니다.</span><span class="en">USB-C, for uploading and power. I used one with the pin headers already soldered on.</span></td><td><a class="buy" href="https://www.aliexpress.com/item/1005010745099526.html" target="_blank" rel="noopener"><span class="ko">부품 구매</span><span class="en">BUY PART</span> ↗</a></td></tr>
+      <tr><td><span class="ko">② 1.69인치 TFT LCD</span><span class="en">② 1.69" TFT LCD</span></td><td class="num">1</td><td><span class="ko">ST7789V3 드라이버, 240×280, SPI. 핀헤더가 납땜된 제품을 썼습니다.</span><span class="en">ST7789V3 driver, 240×280, SPI. I used one with the pin headers already soldered on.</span></td><td><a class="buy" href="https://www.aliexpress.com/item/1005010739017597.html" target="_blank" rel="noopener"><span class="ko">부품 구매</span><span class="en">BUY PART</span> ↗</a></td></tr>
+      <tr><td><span class="ko">③ 1x4 버튼 모듈</span><span class="en">③ 1x4 button module</span></td><td class="num">1</td><td><span class="ko">독립 버튼 4개. 핀헤더 없이 점퍼선을 5개 패드에 직접 납땜합니다. 핀헤더가 달린 모듈은 핀이 앞으로 튀어나와 케이스에 맞지 않을 수 있습니다.</span><span class="en">4 independent buttons. No pin header: solder jumper wires straight to the 5 pads. A module with a header sticks out at the front and may not fit.</span></td><td><a class="buy" href="https://www.aliexpress.com/item/1005006823932961.html" target="_blank" rel="noopener"><span class="ko">부품 구매</span><span class="en">BUY PART</span> ↗</a></td></tr>
+      <tr><td><span class="ko">점퍼 와이어</span><span class="en">Jumper wires</span></td><td class="num">13</td><td><span class="ko">디스플레이 8가닥 + 버튼 모듈 5가닥. 버튼 쪽은 한쪽 끝 피복을 벗겨 납땜합니다.</span><span class="en">8 for the display + 5 for the buttons. Strip one end of each button wire for soldering.</span></td><td></td></tr>
+      <tr><td><span class="ko">M3×5 나사</span><span class="en">M3×5 screw</span></td><td class="num">2</td><td><span class="ko">버튼 모듈 고정용</span><span class="en">Holds the button module</span></td><td></td></tr>
+      <tr><td><span class="ko">USB Type-C 케이블</span><span class="en">USB Type-C cable</span></td><td class="num">1</td><td><span class="ko">데이터 전송이 되는 케이블이어야 설치할 수 있습니다.</span><span class="en">Must be a data cable, not charge-only.</span></td><td></td></tr>
+    </tbody>
+  </table></div>
+  <h3><span class="ko">그 외에 필요한 도구</span><span class="en">Other tools you need</span></h3>
+  <p class="muted"><span class="ko">인두, 납, 작은 십자 드라이버, 피복 벗기개(또는 니퍼)</span><span class="en">Soldering iron, solder, small Phillips screwdriver, wire stripper (or side cutters)</span></p>
+  <h3><span class="ko">이 프로젝트에서 사용한 부품 상태</span><span class="en">How the parts were prepared</span></h3>
+  <figure class="fig"><img data-ko="img/state_ko.jpg" data-en="img/state_en.jpg" alt="Display with header on the back, board with headers underneath, button module with wires soldered on" loading="lazy"></figure>
+  <ul>
+    <li><span class="ko"><b>개발보드</b>: 핀헤더가 이미 납땜된 제품입니다. 핀은 부품이 있는 면의 반대쪽(아래)을 향합니다.</span><span class="en"><b>Board</b>: pin headers already soldered, pointing away from the component side (down).</span></li>
+    <li><span class="ko"><b>디스플레이</b>: 핀헤더가 뒷면 쪽으로 납땜된 상태입니다.</span><span class="en"><b>Display</b>: pin header soldered on the back.</span></li>
+    <li><span class="ko"><b>버튼 모듈</b>: 핀헤더 없이 점퍼선 한쪽 끝의 피복을 벗겨 패드에 직접 납땜했습니다.</span><span class="en"><b>Button module</b>: no header; one stripped end of each jumper wire soldered straight to the pads.</span></li>
+  </ul>
+  <div class="note"><span class="px">TIP</span><span class="ko">핀헤더가 따로 들어 있는 제품이라면 그림처럼 직접 납땜합니다. 이미 납땜된 제품이라면 점퍼선만 꽂으면 됩니다. 꼭 같은 방법이 아니어도 되지만, 케이스에 맞는지는 직접 확인해 주십시오.</span><span class="en">If your parts come with a loose header, solder it as shown. If it's already soldered, just plug in the jumper wires. Other methods are fine, but check that everything fits the case.</span></div>
+</section>
+
+<section class="stage" id="print">
+  <div class="tag px">STAGE 2</div>
+  <h2><span class="ko">3D 출력</span><span class="en">3D printing</span></h2>
+  <p class="muted"><span class="ko">출력 파일과 프로필은 메이커월드 페이지에 있습니다. 앞 케이스, 뒤판, 보드 덮개, 버튼 캡을 출력합니다.</span><span class="en">Print files and the profile are on the MakerWorld page: front case, back plate, board cap and button caps.</span></p>
+  <a class="big ghost" href="https://makerworld.com/en/models/3476394-potgotchi-diy-mini-game-plant-tamagotchi" target="_blank" rel="noopener"><span class="ko">메이커월드에서 파일 받기 ↗</span><span class="en">GET FILES ON MAKERWORLD ↗</span></a>
+  <div class="specs">
+    <span class="chip"><span class="ko">약 2시간 33분 (P2S)</span><span class="en">About 2 h 33 m (P2S)</span></span>
+    <span class="chip"><span class="ko">플레이트 2장</span><span class="en">2 plates</span></span>
+    <span class="chip"><span class="ko">서포트 없음</span><span class="en">No supports</span></span>
+  </div>
+  <div class="plates">
+    <figure><img src="img/plate1.jpg" alt="Plate 1: front case, back plate, board cap" loading="lazy"><figcaption><span class="ko">플레이트 1 · 앞 케이스, 뒤판, 보드 덮개</span><span class="en">Plate 1 · front case, back plate, board cap</span></figcaption></figure>
+    <figure><img src="img/plate2.jpg" alt="Plate 2: button caps" loading="lazy"><figcaption><span class="ko">플레이트 2 · 버튼 캡 8개 (4개 사용, 4개 예비)</span><span class="en">Plate 2 · 8 button caps (4 used, 4 spare)</span></figcaption></figure>
+  </div>
+</section>
+
+<section class="stage" id="wiring">
+  <div class="tag px">STAGE 3</div>
+  <h2><span class="ko">배선</span><span class="en">Wiring</span></h2>
+  <h3><span class="ko">보드 ↔ 디스플레이</span><span class="en">Board ↔ display</span></h3>
+  <p class="muted"><span class="ko">디스플레이의 8개 핀을 색깔 선을 따라 그림과 똑같이 보드에 꽂습니다.</span><span class="en">Connect the 8 display pins to the board exactly as the coloured wires show.</span></p>
+  <div class="wiring">
+    <img src="img/wire_lcd.jpg" alt="Display wiring diagram" loading="lazy">
+    <div class="scroll"><table class="stack">
+      <thead><tr><th><span class="ko">디스플레이</span><span class="en">Display</span></th><th><span class="ko">보드</span><span class="en">Board</span></th><th><span class="ko">선 색</span><span class="en">Wire</span></th></tr></thead>
+      <tbody>
+        <tr><td>GND</td><td><span class="ko">GND (오른쪽 맨 아래)</span><span class="en">GND (bottom right)</span></td><td><i class="dot" style="background:#222"></i><span class="ko">검정</span><span class="en">Black</span></td></tr>
+        <tr><td>VCC</td><td>3V3</td><td><i class="dot" style="background:#E0403A"></i><span class="ko">빨강</span><span class="en">Red</span></td></tr>
+        <tr><td>SCL</td><td>GPIO 5</td><td><i class="dot" style="background:#3FA34D"></i><span class="ko">초록</span><span class="en">Green</span></td></tr>
+        <tr><td>SDA</td><td>GPIO 4</td><td><i class="dot" style="background:#9A9A9A"></i><span class="ko">회색</span><span class="en">Gray</span></td></tr>
+        <tr><td>RES</td><td>GPIO 3</td><td><i class="dot" style="background:#2F6FD6"></i><span class="ko">파랑</span><span class="en">Blue</span></td></tr>
+        <tr><td>DC</td><td>GPIO 2</td><td><i class="dot" style="background:#8A4FC8"></i><span class="ko">보라</span><span class="en">Purple</span></td></tr>
+        <tr><td>CS</td><td>GPIO 1</td><td><i class="dot" style="background:#F08A24"></i><span class="ko">주황</span><span class="en">Orange</span></td></tr>
+        <tr><td>BLK</td><td>GPIO 0</td><td><i class="dot" style="background:#8A5A33"></i><span class="ko">갈색</span><span class="en">Brown</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <h3><span class="ko">보드 ↔ 버튼 모듈</span><span class="en">Board ↔ button module</span></h3>
+  <p class="muted"><span class="ko">버튼은 누르면 KCOM(GND)과 연결되는 방식이라 저항 없이 바로 연결합니다.</span><span class="en">Each button connects to KCOM (GND) when pressed, so no resistors are needed.</span></p>
+  <div class="wiring">
+    <img src="img/wire_btn.jpg" alt="Button module wiring diagram" loading="lazy">
+    <div class="scroll"><table class="stack">
+      <thead><tr><th><span class="ko">버튼 모듈</span><span class="en">Module</span></th><th><span class="ko">보드</span><span class="en">Board</span></th><th><span class="ko">선 색</span><span class="en">Wire</span></th><th><span class="ko">기능</span><span class="en">Function</span></th></tr></thead>
+      <tbody>
+        <tr><td>KCOM</td><td><span class="ko">GND (왼쪽 아래)</span><span class="en">GND (bottom left)</span></td><td><i class="dot" style="background:#222"></i><span class="ko">검정</span><span class="en">Black</span></td><td><span class="ko">공통 (GND)</span><span class="en">Common (GND)</span></td></tr>
+        <tr><td>MODE</td><td>GPIO 18</td><td><i class="dot" style="background:#5BC0EB"></i><span class="ko">하늘색</span><span class="en">Light blue</span></td><td><span class="ko">왼쪽</span><span class="en">Left</span></td></tr>
+        <tr><td>PLAY</td><td>GPIO 19</td><td><i class="dot" style="background:#F08A24"></i><span class="ko">주황</span><span class="en">Orange</span></td><td><span class="ko">선택 (OK)</span><span class="en">Select (OK)</span></td></tr>
+        <tr><td>N/V+</td><td>GPIO 9</td><td><i class="dot" style="background:#F2C230"></i><span class="ko">노랑</span><span class="en">Yellow</span></td><td><span class="ko">오른쪽</span><span class="en">Right</span></td></tr>
+        <tr><td>P/V-</td><td>GPIO 10</td><td><i class="dot" style="background:#8A5A33"></i><span class="ko">갈색</span><span class="en">Brown</span></td><td><span class="ko">사랑 주기</span><span class="en">Love</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="note"><span class="px">TIP</span><span class="ko">버튼 모듈 전선은 뒤쪽(보드 방향)으로 나오게 납땜합니다. 앞쪽으로 나오면 버튼 캡과 부딪혀 조립이 어렵습니다.</span><span class="en">Solder the button wires so they leave toward the back (board side). Wires at the front get in the way of the caps.</span></div>
+</section>
+
+<section class="stage" id="install">
+  <div class="tag px">STAGE 4</div>
+  <h2><span class="ko">펌웨어 설치</span><span class="en">Install the firmware</span></h2>
+  <p class="muted"><span class="ko">아두이노 프로그램과 라이브러리 설정 없이 이 페이지에서 바로 설치할 수 있습니다. 디스플레이 설정(240×280, 핀 번호)은 이미 들어 있습니다. PC의 크롬 또는 엣지에서 열어 주십시오.</span><span class="en">Install straight from this page, with no Arduino IDE or library setup. The display settings (240×280, pin numbers) are already built in. Use Chrome or Edge on a computer.</span></p>
+  <div class="inst panel">
+    <ol>
+      <li><span class="ko">보드를 <b>데이터 전송이 되는 USB-C 케이블</b>로 PC에 연결합니다.</span><span class="en">Connect the board with a <b>USB-C data cable</b>.</span></li>
+      <li><span class="ko">아래 버튼을 누르고 목록에서 보드 포트를 선택합니다. 보통 "USB JTAG/serial debug unit"으로 표시됩니다.</span><span class="en">Press the button below and pick the board's port, usually "USB JTAG/serial debug unit".</span></li>
+      <li><span class="ko"><b>설치</b>를 누르면 1분 정도 걸립니다. 끝나면 화면에 화분이 나타납니다.</span><span class="en">Choose <b>Install</b>; it takes about a minute. When done, the pot appears on the screen.</span></li>
+    </ol>
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate" class="big go" type="button"><span class="ko">펌웨어 자동설치 ▶</span><span class="en">AUTO-INSTALL FIRMWARE ▶</span></button>
+      <span slot="unsupported" class="unsup"><span class="big go off" aria-disabled="true"><span class="ko">펌웨어 자동설치 ▶</span><span class="en">AUTO-INSTALL FIRMWARE ▶</span></span><span class="hint"><span class="ko">이 브라우저는 USB 설치를 지원하지 않습니다. PC의 크롬 또는 엣지에서 열어 주십시오.</span><span class="en">This browser cannot install over USB. Open the page in Chrome or Edge on a computer.</span></span></span>
+      <span slot="not-allowed" class="unsup"><span class="big go off" aria-disabled="true"><span class="ko">펌웨어 자동설치 ▶</span><span class="en">AUTO-INSTALL FIRMWARE ▶</span></span><span class="hint"><span class="ko">보안 주소(https)에서만 설치할 수 있습니다.</span><span class="en">Installing only works on a secure (https) address.</span></span></span>
+    </esp-web-install-button>
+    <p class="hint" style="margin-top:14px"><span class="ko">포트가 보이지 않으면 케이블이 충전 전용인지 확인합니다. 그래도 안 되면 BOOT 버튼을 누른 채로 케이블을 꽂고 다시 시도합니다.</span><span class="en">No port listed? Check the cable isn't charge-only. If it still fails, hold BOOT while plugging in the cable and try again.</span></p>
+  </div>
+  <div class="note"><span class="px">NOTE</span><span class="ko">다시 설치해도 키우던 화분은 그대로 남습니다. "기기 지우기"를 켜고 설치하면 처음부터 다시 시작합니다.</span><span class="en">Re-installing keeps your plant. Installing with "Erase device" starts over from a seed.</span></div>
+  <details>
+    <summary><span class="ko">아두이노 IDE로 직접 올리기</span><span class="en">Upload with Arduino IDE instead</span></summary>
+    <div>
+      <h4><span class="ko">1. 디스플레이 라이브러리 설치</span><span class="en">1. Install the display library</span></h4>
+      <p><span class="ko">derdacavga님의 <a href="https://github.com/derdacavga/DSN-Esp32C3-St7789" target="_blank" rel="noopener">DSN-Esp32C3-St7789</a> 저장소에서 라이브러리를 내려받아 Arduino IDE에 설치합니다.</span><span class="en">Download <a href="https://github.com/derdacavga/DSN-Esp32C3-St7789" target="_blank" rel="noopener">DSN-Esp32C3-St7789</a> by derdacavga and install it in the Arduino IDE.</span></p>
+      <h4><span class="ko">2. User_Setup.h 수정 (가장 중요)</span><span class="en">2. Edit User_Setup.h (the most important step)</span></h4>
+      <p><span class="ko">아래 경로의 파일을 열고 "DISPLAY RESOLUTION"과 "HARDWARE PINS" 부분의 숫자를 바꿉니다.</span><span class="en">Open this file and change the values in the "DISPLAY RESOLUTION" and "HARDWARE PINS" sections.</span><br><code><span class="ko">문서</span><span class="en">Documents</span>\Arduino\libraries\DSN_Esp32C3_St7789\src\User_Setup.h</code></p>
+      <div class="scroll"><table>
+        <thead><tr><th><span class="ko">항목</span><span class="en">Item</span></th><th class="num"><span class="ko">수정 전</span><span class="en">Before</span></th><th class="num"><span class="ko">수정 후</span><span class="en">After</span></th></tr></thead>
+        <tbody>
+          <tr><td><code>TFT_HEIGHT</code></td><td class="num">240</td><td class="num"><b>280</b></td></tr>
+          <tr><td><code>TFT_CS</code></td><td class="num">-1</td><td class="num"><b>1</b></td></tr>
+          <tr><td><code>TFT_DC</code></td><td class="num">8</td><td class="num"><b>2</b></td></tr>
+          <tr><td><code>TFT_RST</code></td><td class="num">5</td><td class="num"><b>3</b></td></tr>
+          <tr><td><code>TFT_MOSI</code></td><td class="num">6</td><td class="num"><b>4</b></td></tr>
+          <tr><td><code>TFT_SCLK</code></td><td class="num">4</td><td class="num"><b>5</b></td></tr>
+          <tr><td><code>TFT_BL</code></td><td class="num">2</td><td class="num"><b>0</b></td></tr>
+        </tbody>
+      </table></div>
+<pre>#define TFT_WIDTH  240
+#define TFT_HEIGHT <b>280</b>
+
+#define TFT_MISO -1
+#define TFT_CS   <b>1</b>   // Chip Select
+#define TFT_DC   <b>2</b>   // Data/Command
+#define TFT_RST  <b>3</b>   // Reset
+#define TFT_MOSI <b>4</b>   // SPI Data
+#define TFT_SCLK <b>5</b>   // SPI Clock
+#define TFT_BL   <b>0</b>   // Backlight</pre>
+      <p><span class="ko">이 단계를 빼먹으면 해상도가 어긋나거나 화면이 아예 켜지지 않습니다. 라이브러리 기본값은 240×240 패널과 다른 핀 배치를 전제로 합니다.</span><span class="en">Skip this and the resolution will be wrong or the screen will stay blank. The library defaults assume a 240×240 panel and different pins.</span></p>
+      <h4><span class="ko">3. 코드 업로드</span><span class="en">3. Upload the code</span></h4>
+      <ol>
+        <li><span class="ko">저장소에서 초록색 <b>Code</b> → <b>Download ZIP</b>으로 내려받아 압축을 풉니다.</span><span class="en">On the repository, click the green <b>Code</b> → <b>Download ZIP</b> and unzip it.</span></li>
+        <li><span class="ko"><code>PotGotchi</code> 폴더의 <code>PotGotchi.ino</code>를 엽니다. <code>.h</code>, <code>.cpp</code> 파일이 모두 같은 폴더에 있어야 합니다.</span><span class="en">Open <code>PotGotchi.ino</code> in the <code>PotGotchi</code> folder. All <code>.h</code> and <code>.cpp</code> files must stay in the same folder.</span></li>
+        <li><span class="ko">보드 매니저에서 <code>esp32</code> (Espressif Systems)를 설치하고 보드는 <b>ESP32C3 Dev Module</b>을 선택합니다.</span><span class="en">Install <code>esp32</code> (Espressif Systems) in Boards Manager and select <b>ESP32C3 Dev Module</b>.</span></li>
+        <li><span class="ko">업로드(→) 버튼을 누릅니다. 끝나면 화면에 화분이 나타나는지 확인합니다.</span><span class="en">Press Upload (→) and check that the pot appears.</span></li>
+      </ol>
+      <span class="ko">이 페이지의 펌웨어는 esp32 3.3.12 코어로 빌드했으며, 프로그램 저장공간의 약 59%를 사용합니다.</span><span class="en">The firmware on this page is built with esp32 core 3.3.12 and uses about 59% of program storage.</span>
+    </div>
+  </details>
+  <div class="ghrow"><p class="muted"><span class="ko">펌웨어 소스 코드는 깃허브 저장소에 있습니다.</span><span class="en">The firmware source code is on GitHub.</span></p>
+  <a class="big ghost" href="https://github.com/oddystudio/PotGotchi" target="_blank" rel="noopener"><span class="ko">깃허브 저장소 보기 ↗</span><span class="en">VIEW ON GITHUB ↗</span></a></div>
+</section>
+
+<section class="stage" id="assembly">
+  <div class="tag px">STAGE 5</div>
+  <h2><span class="ko">조립</span><span class="en">Assembly</span></h2>
+  <p class="muted"><span class="ko">케이스에 넣기 전에 화면과 버튼 4개가 모두 동작하는지 먼저 확인합니다. 조립한 뒤에 고치려면 다시 다 풀어야 합니다.</span><span class="en">Check the screen and all 4 buttons before anything goes into the case. Fixing it later means taking it all apart.</span></p>
+  <div class="slider panel">
+    <div class="slides">
+      <div class="slide"><img data-ko="img/asm/a1_ko.jpg" data-en="img/asm/a1_en.jpg" alt=""><div class="cap"><span class="sn px">01</span><b><span class="ko">조립할 부품</span><span class="en">Parts to assemble</span></b><p><span class="ko">출력 부품 4가지(앞 케이스, 뒤판, 보드 덮개, 버튼 캡 4개)와 디스플레이, 버튼 모듈, 개발보드, M3×5 나사 2개를 준비합니다.</span><span class="en">The 4 printed parts (front case, back plate, board cap, 4 button caps), plus the display, button module, board and 2 M3×5 screws.</span></p></div></div>
+      <div class="slide" hidden><img data-ko="img/asm/a2_ko.jpg" data-en="img/asm/a2_en.jpg" alt="" loading="lazy"><div class="cap"><span class="sn px">02</span><b><span class="ko">버튼 캡 끼우기</span><span class="en">Insert the button caps</span></b><p><span class="ko">앞 케이스를 화면 창이 아래로 가게 뒤집고, 버튼 구멍 4개에 캡을 안쪽에서 끼웁니다. 넓은 판이 안쪽에, 가는 기둥이 구멍 밖으로 나옵니다. 캡이 살짝 움직이면 정상입니다.</span><span class="en">Turn the front case window-down and insert the caps into the 4 holes from the inside: wide flange inside, thin stem out through the hole. A little wobble is normal.</span></p></div></div>
+      <div class="slide" hidden><img data-ko="img/asm/a3_ko.jpg" data-en="img/asm/a3_en.jpg" alt="" loading="lazy"><div class="cap"><span class="sn px">03</span><b><span class="ko">버튼 모듈 고정하기</span><span class="en">Fasten the button module</span></b><p><span class="ko">스위치가 캡 쪽을 향하게 모듈의 구멍 두 개를 케이스 안쪽 나사 기둥에 맞추고 M3×5 나사 2개로 고정합니다. 기판이 기둥에 닿으면 멈추고, 캡을 눌러 딸깍 소리가 나는지 확인합니다.</span><span class="en">Switches facing the caps, line the two holes up with the screw posts and fasten with 2 M3×5 screws. Stop when the board touches the posts, then press each cap to check it clicks.</span></p></div></div>
+      <div class="slide" hidden><img data-ko="img/asm/a4_ko.jpg" data-en="img/asm/a4_en.jpg" alt="" loading="lazy"><div class="cap"><span class="sn px">04</span><b><span class="ko">디스플레이 넣기</span><span class="en">Insert the display</span></b><p><span class="ko">유리면이 화면 창을 향하게 디스플레이 자리에 넣습니다. 접착하지 않아도 나중에 뒤판의 누름 기둥이 모서리를 눌러 고정합니다.</span><span class="en">Glass facing the window, set the display in its seat. No glue: the posts on the back plate hold its corners later.</span></p><p class="warn"><span class="ko">뒷면의 부품과 주황색 FPC는 누르지 않습니다.</span><span class="en">Don't press on the parts on the back or the orange FPC.</span></p></div></div>
+      <div class="slide" hidden><img data-ko="img/asm/a5_ko.jpg" data-en="img/asm/a5_en.jpg" alt="" loading="lazy"><div class="cap"><span class="sn px">05</span><b><span class="ko">개발보드 올리기</span><span class="en">Set the board in the cradle</span></b><p><span class="ko">뒤판을 바닥에 놓고, 받침 틀 안에 개발보드를 올립니다. USB-C가 왼쪽 끝에, 핀헤더가 위를 향하게 합니다.</span><span class="en">Lay the back plate down and set the board in the raised cradle, USB-C at the left end and the pin headers facing up.</span></p><p class="warn"><span class="ko">보드를 먼저 고정한 뒤에 점퍼선을 꽂습니다. 선을 먼저 꽂으면 보드가 받침 틀에 들어가지 않습니다.</span><span class="en">Fit the board first, then plug in the wires. With the wires on first, the board won't go into the cradle.</span></p></div></div>
+      <div class="slide" hidden><img data-ko="img/asm/a6_ko.jpg" data-en="img/asm/a6_en.jpg" alt="" loading="lazy"><div class="cap"><span class="sn px">06</span><b><span class="ko">보드 덮개 덮기</span><span class="en">Put on the board cap</span></b><p><span class="ko">덮개의 슬롯 2개가 핀헤더 줄 위에 오게 하고, 덮개의 뚫린 쪽을 뒤판의 뚫린 쪽(USB-C 쪽)에 맞춰 꽉 끼웁니다. 이 구멍으로 USB-C 케이블이 들어갑니다.</span><span class="en">Line the 2 slots up over the header rows and press the cap on with its open end at the open end of the back plate (USB-C side). The cable goes in through here.</span></p></div></div>
+      <div class="slide" hidden><img data-ko="img/asm/a7_ko.jpg" data-en="img/asm/a7_en.jpg" alt="" loading="lazy"><div class="cap"><span class="sn px">07</span><b><span class="ko">점퍼선 꽂기</span><span class="en">Plug in the jumper wires</span></b><p><span class="ko">디스플레이와 버튼 모듈의 점퍼선 반대쪽 끝을 덮개 슬롯으로 보드 핀에 꽂습니다. STAGE 3의 표를 보고 색과 핀 번호를 한 번 더 확인합니다.</span><span class="en">Plug the other ends of the display and button wires into the board pins through the slots. Check colours and pin numbers against STAGE 3 once more.</span></p></div></div>
+      <div class="slide" hidden><img data-ko="img/asm/a8_ko.jpg" data-en="img/asm/a8_en.jpg" alt="" loading="lazy"><div class="cap"><span class="sn px">08</span><b><span class="ko">뒤판 끼우기</span><span class="en">Close the case</span></b><p><span class="ko">USB-C 단자가 케이스 옆 구멍과 같은 쪽에 오게 맞추고, 선이 접히거나 끼지 않게 정리하면서 끝까지 밀어 넣습니다. 케이블을 꽂아 전원이 들어오면 완성입니다.</span><span class="en">Line the USB-C port up with the hole in the side, tidy the wires so nothing is pinched, and push the plate all the way in. Plug in the cable; if it powers on, you're done.</span></p><p class="warn"><span class="ko">빡빡하면 억지로 누르지 말고 선이 끼었는지 먼저 확인합니다. 다시 열 때는 얇은 플라스틱 주걱으로 틈을 벌립니다.</span><span class="en">If it's tight, don't force it; check for a pinched wire. To reopen, widen the gap with a thin plastic spudger.</span></p></div></div>
+    </div>
+    <div class="ctrl"><button class="pxbtn sprev" type="button" aria-label="previous">◀</button><span class="px snum">1 / 8</span><button class="pxbtn snext" type="button" aria-label="next">▶</button></div>
+  </div>
+</section>
+
+<section class="stage" id="play">
+  <div class="tag px">STAGE 6</div>
+  <h2><span class="ko">키우는 법</span><span class="en">How to play</span></h2>
+  <h3><span class="ko">버튼</span><span class="en">Buttons</span></h3>
+  <div class="keys">
+    <div class="key"><i></i><span class="px">MODE</span><b><span class="ko">왼쪽</span><span class="en">Left</span></b><span class="d"><span class="ko">메뉴 위로 · 화분 왼쪽 이동</span><span class="en">Menu up · move pot left</span></span></div>
+    <div class="key"><i></i><span class="px">PLAY</span><b><span class="ko">선택</span><span class="en">Select</span></b><span class="d"><span class="ko">메뉴 열기 · 고르기</span><span class="en">Open menu · choose</span></span></div>
+    <div class="key"><i></i><span class="px">N/V+</span><b><span class="ko">오른쪽</span><span class="en">Right</span></b><span class="d"><span class="ko">메뉴 아래로 · 화분 오른쪽 이동</span><span class="en">Menu down · move pot right</span></span></div>
+    <div class="key"><i></i><span class="px">P/V-</span><b><span class="ko">사랑 주기</span><span class="en">Love</span></b><span class="d"><span class="ko">1시간에 한 번 성장 +5</span><span class="en">Growth +5, once an hour</span></span></div>
+  </div>
+  <h3><span class="ko">메뉴</span><span class="en">Menu</span></h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th><span class="ko">메뉴</span><span class="en">Item</span></th><th><span class="ko">하는 일</span><span class="en">What it does</span></th></tr></thead>
+    <tbody>
+      <tr><td class="px">Water</td><td><span class="ko">물을 줍니다. 수분 +10</span><span class="en">Water the plant. Water +10</span></td></tr>
+      <tr><td class="px">Sunlight</td><td><span class="ko">15초 미니게임. 왼쪽·오른쪽 버튼으로 화분을 움직여 떨어지는 햇살을 받습니다. 4개 이상 받으면 햇빛 +20, 그보다 적으면 +5</span><span class="en">15-second mini-game. Move the pot left and right to catch falling sunbeams. Catch 4 or more for Sun +20, fewer for +5</span></td></tr>
+      <tr><td class="px">Clean</td><td><span class="ko">잡초를 하나 뽑습니다. 햇빛 +5</span><span class="en">Pull one weed. Sun +5</span></td></tr>
+      <tr><td class="px">Reset</td><td><span class="ko">처음부터 다시 키웁니다. 실수 방지를 위해 기본 선택은 No입니다.</span><span class="en">Start over from a seed. The default answer is No, to prevent accidents.</span></td></tr>
+      <tr><td class="px">Exit</td><td><span class="ko">메뉴를 닫습니다.</span><span class="en">Close the menu.</span></td></tr>
+    </tbody>
+  </table></div>
+  <h3><span class="ko">자라는 과정</span><span class="en">Growth stages</span></h3>
+  <div class="grow">
+    <figure><img src="img/healthy0.png" alt="Seed" loading="lazy"><figcaption><b class="px">SEED</b><span class="ko">씨앗</span><span class="en">Seed</span></figcaption></figure>
+    <figure><img src="img/healthy1.png" alt="Sprout" loading="lazy"><figcaption><b class="px">SPROUT</b><span class="ko">새싹</span><span class="en">Sprout</span></figcaption></figure>
+    <figure><img src="img/healthy2.png" alt="Stem" loading="lazy"><figcaption><b class="px">STEM</b><span class="ko">줄기</span><span class="en">Stem</span></figcaption></figure>
+    <figure><img src="img/healthy3.png" alt="Bud" loading="lazy"><figcaption><b class="px">BUD</b><span class="ko">봉오리</span><span class="en">Bud</span></figcaption></figure>
+    <figure><img src="img/healthy4.png" alt="Flower" loading="lazy"><figcaption><b class="px">FLOWER</b><span class="ko">꽃</span><span class="en">Flower</span></figcaption></figure>
+  </div>
+  <ul class="rules">
+    <li><span class="ko"><b>성장</b>은 0–100이며 20마다 다음 단계로 넘어갑니다. 화면의 분홍 막대는 지금 단계 안에서의 진행도입니다.</span><span class="en"><b>Growth</b> runs from 0 to 100 and moves to the next stage every 20. The pink bar shows progress within the current stage.</span></li>
+    <li><span class="ko">10분마다 <b>수분</b>은 2, <b>햇빛</b>은 2(잡초 하나당 1씩 더) 줄어듭니다.</span><span class="en">Every 10 minutes, <b>Water</b> drops by 2 and <b>Sun</b> by 2 (plus 1 per weed).</span></li>
+    <li><span class="ko">그때 수분과 햇빛이 <b>둘 다 70 이상</b>이면 성장이 1 오릅니다. 사랑 주기는 1시간에 한 번 성장 +5입니다.</span><span class="en">If both are <b>70 or higher</b> at that moment, growth goes up by 1. Love adds +5 growth once an hour.</span></li>
+    <li><span class="ko">잡초는 10분마다 하나씩, 최대 4개까지 자랍니다. 잡초가 많을수록 햇빛이 빨리 줄어듭니다.</span><span class="en">A weed sprouts every 10 minutes, up to 4. More weeds make the sun drop faster.</span></li>
+  </ul>
+  <h3><span class="ko">화분 상태</span><span class="en">Plant moods</span></h3>
+  <div class="moods">
+    <figure><img class="lcd" src="img/shots_main.png" alt="" loading="lazy"><figcaption><b><span class="ko">건강함</span><span class="en">Healthy</span></b><span class="ko">수분과 햇빛이 넉넉한 상태입니다.</span><span class="en">Plenty of water and sun.</span></figcaption></figure>
+    <figure><img class="lcd" src="img/shots_danger.png" alt="" loading="lazy"><figcaption><b><span class="ko">위험</span><span class="en">In danger</span></b><span class="ko">수분이나 햇빛이 20 이하로 떨어지면 숫자가 빨갛게 바뀌고 잎이 처집니다.</span><span class="en">Water or Sun at 20 or lower turns the numbers red and the leaves droop.</span></figcaption></figure>
+    <figure><img class="lcd" src="img/shots_rip.png" alt="" loading="lazy"><figcaption><b><span class="ko">시듦</span><span class="en">Wilted</span></b><span class="ko">수분이나 햇빛이 10 아래로 내려간 채 오래 두면 생명력이 줄어 시들어 버립니다. Restart로 다시 시작합니다.</span><span class="en">Leave Water or Sun below 10 for a long time and vitality runs out. Choose Restart to begin again.</span></figcaption></figure>
+  </div>
+  <p class="muted"><span class="ko">키우던 상태는 보드에 저장되므로 전원을 뽑았다 꽂아도 이어서 키울 수 있습니다. 시간은 전원이 켜져 있는 동안에만 흐릅니다.</span><span class="en">Progress is saved on the board, so unplugging doesn't lose your plant. Time only passes while it's powered.</span></p>
+</section>
+
+<section class="stage" id="help">
+  <div class="tag px">STAGE 7</div>
+  <h2><span class="ko">문제 해결</span><span class="en">Troubleshooting</span></h2>
+  <details><summary><span class="ko">화면이 켜지지 않거나 하얗기만 합니다</span><span class="en">The screen stays blank or white</span></summary><div><span class="ko">STAGE 3의 표와 배선이 같은지, 특히 VCC가 3V3에 꽂혔는지 확인합니다. 아두이노 IDE로 올렸다면 User_Setup.h를 수정했는지 확인합니다. 이 페이지의 자동설치는 설정이 이미 들어 있습니다.</span><span class="en">Check the wiring against STAGE 3, especially VCC on 3V3. If you used the Arduino IDE, check that User_Setup.h was edited. The auto-installer on this page has the settings built in.</span></div></details>
+  <details><summary><span class="ko">화면이 잘리거나 밀려 보입니다</span><span class="en">The picture is cut off or shifted</span></summary><div><span class="ko">User_Setup.h의 <code>TFT_HEIGHT</code>가 280인지 확인합니다. 240으로 두면 해상도가 맞지 않습니다.</span><span class="en">Check that <code>TFT_HEIGHT</code> in User_Setup.h is 280. Left at 240, the resolution is wrong.</span></div></details>
+  <details><summary><span class="ko">특정 버튼이 반응하지 않습니다</span><span class="en">A button does nothing</span></summary><div><span class="ko">해당 패드의 납땜과 보드 핀 위치를 확인합니다. KCOM(검정)이 GND에 연결되지 않으면 버튼 4개가 모두 반응하지 않습니다.</span><span class="en">Check the solder joint on that pad and its board pin. If KCOM (black) isn't on GND, none of the 4 buttons will work.</span></div></details>
+  <details><summary><span class="ko">버튼 캡이 눌린 채로 돌아오지 않습니다</span><span class="en">A button cap stays pressed</span></summary><div><span class="ko">버튼 모듈 나사를 너무 세게 조이면 기판이 휘어 스위치가 계속 눌릴 수 있습니다. 나사를 조금 풀어 봅니다.</span><span class="en">Overtightened screws can bend the module so a switch stays pressed. Loosen the screws a little.</span></div></details>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="px">POTGOTCHI · ODDY STUDIO</p>
+    <p><span class="ko">소프트웨어 GPL-3.0. derdacavga(DSN Industries)의 <a href="https://github.com/derdacavga/Esp32-Tamagotchi">Esp32-Tamagotchi</a>를 바탕으로 화분 키우기로 재설계했습니다. 3D 프린팅 케이스는 소프트웨어와 별개의 독립 창작물입니다.</span><span class="en">Software GPL-3.0, redesigned as a plant pet from <a href="https://github.com/derdacavga/Esp32-Tamagotchi">Esp32-Tamagotchi</a> by derdacavga (DSN Industries). The 3D-printed case is an independent work, separate from the software.</span></p>
+    <p><span class="ko">사용한 오픈소스: </span><span class="en">Open source used: </span><a href="https://github.com/derdacavga/DSN-Esp32C3-St7789">DSN-Esp32C3-St7789</a> (GPL-3.0) · <a href="https://github.com/googlefonts/silkscreen">Silkscreen</a> (SIL OFL 1.1) · <a href="https://github.com/esphome/esp-web-tools">ESP Web Tools</a></p>
+  </div>
+</footer>
+
+<script type="module" src="https://unpkg.com/esp-web-tools@10.4.0/dist/web/install-button.js?module"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+let lang = 'ko';
+try { lang = localStorage.getItem('ods-lang') || ((navigator.language || 'ko').slice(0, 2) === 'ko' ? 'ko' : 'en'); } catch (e) {}
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  $('langBtn').textContent = l === 'ko' ? 'EN' : '한국어';
+  document.querySelectorAll('img[data-ko]').forEach(im => { im.src = im.dataset[l]; });
+  document.querySelectorAll('table.stack').forEach(tb => {
+    const heads = [...tb.querySelectorAll('thead th')].map(th => (th.querySelector('.' + l) || th).textContent.trim());
+    tb.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => td.setAttribute('data-l', heads[i] || '')));
+  });
+  try { localStorage.setItem('ods-lang', l); } catch (e) {}
+}
+$('langBtn').addEventListener('click', () => setLang(lang === 'ko' ? 'en' : 'ko'));
+setLang(lang);
+document.querySelectorAll('.slider').forEach(box=>{
+  const sl=[...box.querySelectorAll('.slide')], prev=box.querySelector('.sprev'), next=box.querySelector('.snext'), num=box.querySelector('.snum'); let k=0;
+  const show=i=>{k=Math.max(0,Math.min(sl.length-1,i)); sl.forEach((e,j)=>e.hidden=j!==k); num.textContent=(k+1)+' / '+sl.length; prev.disabled=k===0; next.disabled=k===sl.length-1;};
+  prev.addEventListener('click',()=>show(k-1)); next.addEventListener('click',()=>show(k+1));
+  let x0=null;
+  box.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  box.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(k+(dx<0?1:-1));x0=null});
+  box.tabIndex=0; box.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(k+1);if(e.key==='ArrowLeft')show(k-1)});
+  show(0);
+});
+}
+</script>
+</body>
+</html>

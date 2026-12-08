@@ -278,10 +278,11 @@ footer p{max-width:none}
       <h4><span class="ko">1. 디스플레이 라이브러리 설치</span><span class="en">1. Install the display library</span></h4>
       <p><span class="ko">derdacavga님의 <a href="https://github.com/derdacavga/DSN-Esp32C3-St7789" target="_blank" rel="noopener">DSN-Esp32C3-St7789</a> 저장소에서 라이브러리를 내려받아 Arduino IDE에 설치합니다.</span><span class="en">Download <a href="https://github.com/derdacavga/DSN-Esp32C3-St7789" target="_blank" rel="noopener">DSN-Esp32C3-St7789</a> by derdacavga and install it in the Arduino IDE.</span></p>
       <h4><span class="ko">2. User_Setup.h 수정 (가장 중요)</span><span class="en">2. Edit User_Setup.h (the most important step)</span></h4>
-      <p><span class="ko">아래 경로의 파일을 열고 "DISPLAY RESOLUTION"과 "HARDWARE PINS" 부분의 숫자를 바꿉니다.</span><span class="en">Open this file and change the values in the "DISPLAY RESOLUTION" and "HARDWARE PINS" sections.</span><br><code><span class="ko">문서</span><span class="en">Documents</span>\Arduino\libraries\DSN_Esp32C3_St7789\src\User_Setup.h</code></p>
+      <p><span class="ko">아래 경로의 파일을 열고, 맨 위의 패널 종류를 1.69인치로 바꾼 뒤 "DISPLAY RESOLUTION"과 "HARDWARE PINS" 부분의 숫자를 바꿉니다.</span><span class="en">Open this file, switch the panel type at the top to 1.69", then change the values in the "DISPLAY RESOLUTION" and "HARDWARE PINS" sections.</span><br><code><span class="ko">문서</span><span class="en">Documents</span>\Arduino\libraries\DSN_Esp32C3_St7789\src\User_Setup.h</code></p>
       <div class="scroll"><table>
         <thead><tr><th><span class="ko">항목</span><span class="en">Item</span></th><th class="num"><span class="ko">수정 전</span><span class="en">Before</span></th><th class="num"><span class="ko">수정 후</span><span class="en">After</span></th></tr></thead>
         <tbody>
+          <tr><td><span class="ko">패널 종류</span><span class="en">Panel type</span></td><td class="num"><code>ST7789_1_30_LCD</code></td><td class="num"><b><code>ST7789_1_69_LCD</code></b></td></tr>
           <tr><td><code>TFT_HEIGHT</code></td><td class="num">240</td><td class="num"><b>280</b></td></tr>
           <tr><td><code>TFT_CS</code></td><td class="num">-1</td><td class="num"><b>1</b></td></tr>
           <tr><td><code>TFT_DC</code></td><td class="num">8</td><td class="num"><b>2</b></td></tr>
@@ -291,7 +292,10 @@ footer p{max-width:none}
           <tr><td><code>TFT_BL</code></td><td class="num">2</td><td class="num"><b>0</b></td></tr>
         </tbody>
       </table></div>
-<pre>#define TFT_WIDTH  240
+<pre>// #define ST7789_1_30_LCD
+<b>#define ST7789_1_69_LCD</b>
+
+#define TFT_WIDTH  240
 #define TFT_HEIGHT <b>280</b>
 
 #define TFT_MISO -1
@@ -301,7 +305,7 @@ footer p{max-width:none}
 #define TFT_MOSI <b>4</b>   // SPI Data
 #define TFT_SCLK <b>5</b>   // SPI Clock
 #define TFT_BL   <b>0</b>   // Backlight</pre>
-      <p><span class="ko">이 단계를 빼먹으면 해상도가 어긋나거나 화면이 아예 켜지지 않습니다. 라이브러리 기본값은 240×240 패널과 다른 핀 배치를 전제로 합니다.</span><span class="en">Skip this and the resolution will be wrong or the screen will stay blank. The library defaults assume a 240×240 panel and different pins.</span></p>
+      <p><span class="ko">이 단계를 빼먹으면 해상도가 어긋나거나 화면이 아예 켜지지 않습니다. 특히 패널 종류를 1.30인치로 두면 화면이 20픽셀 밀려 두 화면이 겹친 것처럼 보입니다.</span><span class="en">Skip this and the resolution will be wrong or the screen will stay blank. Left on the 1.30" panel type, the picture shifts by 20 pixels and looks like two screens overlapping.</span></p>
       <h4><span class="ko">3. 코드 업로드</span><span class="en">3. Upload the code</span></h4>
       <ol>
         <li><span class="ko">저장소에서 초록색 <b>Code</b> → <b>Download ZIP</b>으로 내려받아 압축을 풉니다.</span><span class="en">On the repository, click the green <b>Code</b> → <b>Download ZIP</b> and unzip it.</span></li>
@@ -383,7 +387,7 @@ footer p{max-width:none}
   <div class="tag px">STAGE 7</div>
   <h2><span class="ko">문제 해결</span><span class="en">Troubleshooting</span></h2>
   <details><summary><span class="ko">화면이 켜지지 않거나 하얗기만 합니다</span><span class="en">The screen stays blank or white</span></summary><div><span class="ko">STAGE 3의 표와 배선이 같은지, 특히 VCC가 3V3에 꽂혔는지 확인합니다. 아두이노 IDE로 올렸다면 User_Setup.h를 수정했는지 확인합니다. 이 페이지의 자동설치는 설정이 이미 들어 있습니다.</span><span class="en">Check the wiring against STAGE 3, especially VCC on 3V3. If you used the Arduino IDE, check that User_Setup.h was edited. The auto-installer on this page has the settings built in.</span></div></details>
-  <details><summary><span class="ko">화면이 잘리거나 밀려 보입니다</span><span class="en">The picture is cut off or shifted</span></summary><div><span class="ko">User_Setup.h의 <code>TFT_HEIGHT</code>가 280인지 확인합니다. 240으로 두면 해상도가 맞지 않습니다.</span><span class="en">Check that <code>TFT_HEIGHT</code> in User_Setup.h is 280. Left at 240, the resolution is wrong.</span></div></details>
+  <details><summary><span class="ko">화면이 밀리거나 두 화면이 겹쳐 보입니다</span><span class="en">The picture is shifted or looks doubled</span></summary><div><span class="ko">User_Setup.h 맨 위에서 <code>#define ST7789_1_69_LCD</code>가 켜져 있고 <code>ST7789_1_30_LCD</code>는 주석 처리됐는지, <code>TFT_HEIGHT</code>가 280인지 확인합니다. 이 페이지의 자동설치에는 이미 맞게 들어 있습니다.</span><span class="en">At the top of User_Setup.h, check that <code>#define ST7789_1_69_LCD</code> is on, <code>ST7789_1_30_LCD</code> is commented out and <code>TFT_HEIGHT</code> is 280. The auto-installer on this page already has this right.</span></div></details>
   <details><summary><span class="ko">특정 버튼이 반응하지 않습니다</span><span class="en">A button does nothing</span></summary><div><span class="ko">해당 패드의 납땜과 보드 핀 위치를 확인합니다. KCOM(검정)이 GND에 연결되지 않으면 버튼 4개가 모두 반응하지 않습니다.</span><span class="en">Check the solder joint on that pad and its board pin. If KCOM (black) isn't on GND, none of the 4 buttons will work.</span></div></details>
   <details><summary><span class="ko">버튼 캡이 눌린 채로 돌아오지 않습니다</span><span class="en">A button cap stays pressed</span></summary><div><span class="ko">버튼 모듈 나사를 너무 세게 조이면 기판이 휘어 스위치가 계속 눌릴 수 있습니다. 나사를 조금 풀어 봅니다.</span><span class="en">Overtightened screws can bend the module so a switch stays pressed. Loosen the screws a little.</span></div></details>
 </section>

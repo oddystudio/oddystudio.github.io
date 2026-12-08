@@ -1,6 +1,6 @@
 {
  "name": "PotGotchi",
- "version": "2026.12.08",
+ "version": "2026.12.08-2",
  "new_install_prompt_erase": true,
  "builds": [
   {

@@ -339,6 +339,7 @@ try { lang = localStorage.getItem('ods-lang') || ((navigator.language || 'ko').s
 function setLang(l) {
   lang = l;
   document.documentElement.lang = l;
+  document.querySelectorAll('esp-web-install-button').forEach(b => b.setAttribute('manifest', l === 'en' ? 'manifest_en.json' : 'manifest.json'));
   $('langBtn').textContent = l === 'ko' ? 'EN' : '한국어';
   document.querySelectorAll('img[data-ko]').forEach(im => { im.src = im.dataset[l]; });
   // labels for stacked tables on narrow screens
